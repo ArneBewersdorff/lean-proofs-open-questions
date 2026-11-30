@@ -128,3 +128,65 @@ theorem OMA.S_mo_163354.disproof : ¬ OMA.S_mo_163354.Statement := by
     simp [OMA.P_mo_163354.M] at h3
 
 #print axioms OMA.S_mo_163354.disproof
+
+/-!
+## Beyond the statement
+
+The refutation above only needs two solutions of the standard skein relation. For every `n ≥ 2`
+the two halves can be stated separately and more sharply: the relation as displayed in the post
+has no solution at all, and the standard relation has infinitely many (one for every real `t`).
+-/
+
+namespace OMA.P_mo_163354
+
+open OMA.S_mo_163354 Polynomial
+
+/-- A solution of the standard skein relation for every real `t`: the combination
+`t · f₀ + (1 - t) · f₁` of the two diagonal entries. -/
+noncomputable def ft (n : ℕ) (t : ℝ) : B n → ℝ[X] :=
+  fun b => C t * fj n 0 b + C (1 - t) * fj n 1 b
+
+lemma ft_sol (n : ℕ) (t : ℝ) :
+    ft n t 1 = 1 ∧ ∀ (u v : B n) (i : Fin (n - 1)),
+      ft n t (u * σ i * v) - ft n t (u * (σ i)⁻¹ * v) = X * ft n t (u * v) := by
+  obtain ⟨a1, a2⟩ := fj_sol n 0
+  obtain ⟨b1, b2⟩ := fj_sol n 1
+  refine ⟨?_, fun u v i => ?_⟩
+  · simp only [ft, a1, b1, mul_one, ← C_add]
+    simp
+  · simp only [ft]
+    linear_combination C t * a2 u v i + C (1 - t) * b2 u v i
+
+lemma ft_σ {n : ℕ} (t : ℝ) (i : Fin (n - 1)) : ft n t (σ i) = C t * X := by
+  simp [ft, fj_σ, M]
+
+end OMA.P_mo_163354
+
+/-- For every `n ≥ 2`, no map `B_n → ℝ[z]` with value `1` at the identity satisfies the relation
+as displayed in the post. -/
+theorem OMA.S_mo_163354.no_solution_displayed (n : ℕ) (hn : 2 ≤ n) :
+    ¬ ∃ f : OMA.S_mo_163354.B n → Polynomial ℝ, f 1 = 1 ∧
+      ∀ (u v : OMA.S_mo_163354.B n) (i : Fin (n - 1)),
+        f (u * v) = Polynomial.X * (f (u * OMA.S_mo_163354.σ i * v) -
+          f (u * (OMA.S_mo_163354.σ i)⁻¹ * v)) := by
+  rintro ⟨f, h1, h2⟩
+  have h3 := congrArg (Polynomial.eval 0) (h2 1 1 ⟨0, by omega⟩)
+  simp [h1] at h3
+
+/-- For every `n ≥ 2`, the standard Conway skein relation has infinitely many solutions
+`B_n → ℝ[z]` with value `1` at the identity. -/
+theorem OMA.S_mo_163354.infinite_solutions_standard (n : ℕ) (hn : 2 ≤ n) :
+    {f : OMA.S_mo_163354.B n → Polynomial ℝ | f 1 = 1 ∧
+      ∀ (u v : OMA.S_mo_163354.B n) (i : Fin (n - 1)),
+        f (u * OMA.S_mo_163354.σ i * v) - f (u * (OMA.S_mo_163354.σ i)⁻¹ * v) =
+          Polynomial.X * f (u * v)}.Infinite := by
+  apply Set.infinite_of_injective_forall_mem (f := OMA.P_mo_163354.ft n) ?_
+    (fun t => OMA.P_mo_163354.ft_sol n t)
+  intro s t h
+  have h3 := congrFun h (OMA.S_mo_163354.σ ⟨0, by omega⟩)
+  rw [OMA.P_mo_163354.ft_σ, OMA.P_mo_163354.ft_σ] at h3
+  have h4 := congrArg (fun p : Polynomial ℝ => p.coeff 1) h3
+  simpa using h4
+
+#print axioms OMA.S_mo_163354.no_solution_displayed
+#print axioms OMA.S_mo_163354.infinite_solutions_standard

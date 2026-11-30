@@ -317,3 +317,121 @@ theorem OMA.S_mo_375255.solution : OMA.S_mo_375255.Statement := by
     · exact B_disc2 hp h
 
 #print axioms OMA.S_mo_375255.solution
+
+/-!
+## Beyond the statement
+
+The statement speaks about the restriction of the two functions to the closed unit square. Both
+functions are defined on the whole plane, and the same method gives their sets of discontinuity
+there: for part A all points with rational second coordinate; for part B the points of the closed
+square with a rational coordinate strictly between `0` and `1` (outside the closed square the
+function of part B vanishes on a neighbourhood).
+-/
+
+namespace OMA.P_mo_375255
+
+open OMA.S_mo_375255 Filter Topology
+
+lemma near_rat' (x₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) : ∃ s : ℚ, |(s : ℝ) - x₀| < δ := by
+  obtain ⟨s, hs1, hs2⟩ := exists_rat_btwn (show x₀ < x₀ + δ by linarith)
+  exact ⟨s, by rw [abs_lt]; constructor <;> linarith⟩
+
+lemma near_irr' (x₀ : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ x : ℝ, (¬ ∃ s : ℚ, (s : ℝ) = x) ∧ |x - x₀| < δ := by
+  obtain ⟨x, hx, hs1, hs2⟩ := exists_irrational_btwn (show x₀ < x₀ + δ by linarith)
+  exact ⟨x, hx, by rw [abs_lt]; constructor <;> linarith⟩
+
+lemma not_contAt {f : ℝ × ℝ → ℝ} {p : ℝ × ℝ} {ε : ℝ} (hε : 0 < ε)
+    (h : ∀ δ > 0, ∃ q, dist q p < δ ∧ ε ≤ |f q - f p|) : ¬ ContinuousAt f p := by
+  intro hc
+  rw [Metric.continuousAt_iff] at hc
+  obtain ⟨δ, hδ, hd⟩ := hc ε hε
+  obtain ⟨q, hqd, hqe⟩ := h δ hδ
+  have := hd hqd
+  rw [Real.dist_eq] at this
+  linarith
+
+lemma A_disc_plane {p : ℝ × ℝ} (hs : ∃ s : ℚ, (s : ℝ) = p.2) : ¬ ContinuousAt fA p := by
+  obtain ⟨s, hs⟩ := hs
+  have hpos : 0 < invDen p.2 := by
+    rw [← hs]
+    exact invDen_pos s
+  apply not_contAt hpos
+  intro δ hδ
+  by_cases hr : ∃ r : ℚ, (r : ℝ) = p.1
+  · obtain ⟨x, hx, hxd⟩ := near_irr' p.1 hδ
+    refine ⟨(x, p.2), dist_fst hδ hxd, ?_⟩
+    have e1 : fA (x, p.2) = 0 := fA_irr (p := (x, p.2)) hx
+    have e2 : fA p = invDen p.2 := fA_rat hr
+    rw [e1, e2, zero_sub, abs_neg, abs_of_pos hpos]
+  · obtain ⟨t, htd⟩ := near_rat' p.1 hδ
+    refine ⟨((t : ℝ), p.2), dist_fst hδ htd, ?_⟩
+    have e1 : fA ((t : ℝ), p.2) = invDen p.2 := fA_rat (p := ((t : ℝ), p.2)) ⟨t, rfl⟩
+    have e2 : fA p = 0 := fA_irr hr
+    rw [e1, e2, sub_zero, abs_of_pos hpos]
+
+lemma B_cont_of_snd {p : ℝ × ℝ} (h : p.2 < 0 ∨ 1 < p.2) : ContinuousAt fB p := by
+  have hev : ∀ᶠ q in 𝓝 p, fB q = 0 := by
+    rcases h with h | h
+    · filter_upwards [(continuous_snd.tendsto p).eventually (Iio_mem_nhds h)] with q hq
+      have hq' : q.2 < 0 := hq
+      exact fB_neg (fun hh => by linarith [hh.2.2.1])
+    · filter_upwards [(continuous_snd.tendsto p).eventually (Ioi_mem_nhds h)] with q hq
+      have hq' : 1 < q.2 := hq
+      exact fB_neg (fun hh => by linarith [hh.2.2.2])
+  exact (continuousAt_const (y := (0 : ℝ))).congr (hev.mono fun q hq => hq.symm)
+
+lemma B_cont_of_fst {p : ℝ × ℝ} (h : p.1 < 0 ∨ 1 < p.1) : ContinuousAt fB p := by
+  have hev : ∀ᶠ q in 𝓝 p, fB q = 0 := by
+    rcases h with h | h
+    · filter_upwards [(continuous_fst.tendsto p).eventually (Iio_mem_nhds h)] with q hq
+      have hq' : q.1 < 0 := hq
+      exact fB_neg (fun hh => by linarith [hh.1.2.1])
+    · filter_upwards [(continuous_fst.tendsto p).eventually (Ioi_mem_nhds h)] with q hq
+      have hq' : 1 < q.1 := hq
+      exact fB_neg (fun hh => by linarith [hh.1.2.2])
+  exact (continuousAt_const (y := (0 : ℝ))).congr (hev.mono fun q hq => hq.symm)
+
+end OMA.P_mo_375255
+
+/-- Part A on the whole plane: `fA` is discontinuous exactly at the points with rational second
+coordinate. -/
+theorem OMA.S_mo_375255.discontinuities_A_plane (p : ℝ × ℝ) :
+    ¬ ContinuousAt fA p ↔ ∃ s : ℚ, (s : ℝ) = p.2 :=
+  ⟨fun h => by
+    by_contra hs
+    exact h (A_cont hs), A_disc_plane⟩
+
+/-- Part B on the whole plane: `fB` is discontinuous exactly at the points of the closed unit
+square that have a rational coordinate strictly between `0` and `1`. -/
+theorem OMA.S_mo_375255.discontinuities_B_plane (p : ℝ × ℝ) :
+    ¬ ContinuousAt fB p ↔
+      ((((∃ r : ℚ, (r : ℝ) = p.1) ∧ 0 < p.1 ∧ p.1 < 1) ∧ 0 ≤ p.2 ∧ p.2 ≤ 1) ∨
+        (((∃ s : ℚ, (s : ℝ) = p.2) ∧ 0 < p.2 ∧ p.2 < 1) ∧ 0 ≤ p.1 ∧ p.1 ≤ 1)) := by
+  constructor
+  · intro h
+    by_contra hn
+    rw [not_or] at hn
+    obtain ⟨hn1, hn2⟩ := hn
+    apply h
+    by_cases h1 : (∃ r : ℚ, (r : ℝ) = p.1) ∧ 0 < p.1 ∧ p.1 < 1
+    · have h2 : p.2 < 0 ∨ 1 < p.2 := by
+        by_contra hc
+        rw [not_or, not_lt, not_lt] at hc
+        exact hn1 ⟨h1, hc.1, hc.2⟩
+      exact B_cont_of_snd h2
+    · by_cases h2 : (∃ s : ℚ, (s : ℝ) = p.2) ∧ 0 < p.2 ∧ p.2 < 1
+      · have h3 : p.1 < 0 ∨ 1 < p.1 := by
+          by_contra hc
+          rw [not_or, not_lt, not_lt] at hc
+          exact hn2 ⟨h2, hc.1, hc.2⟩
+        exact B_cont_of_fst h3
+      · exact B_cont h1 h2
+  · rintro (⟨h, h0, h1⟩ | ⟨h, h0, h1⟩) hc
+    · have hp : p ∈ sq := mem_sq (a := p.1) (b := p.2) h.2.1.le h.2.2.le h0 h1
+      exact B_disc1 hp h hc.continuousWithinAt
+    · have hp : p ∈ sq := mem_sq (a := p.1) (b := p.2) h0 h1 h.2.1.le h.2.2.le
+      exact B_disc2 hp h hc.continuousWithinAt
+
+#print axioms OMA.S_mo_375255.discontinuities_A_plane
+#print axioms OMA.S_mo_375255.discontinuities_B_plane

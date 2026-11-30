@@ -43,7 +43,7 @@ end OMA.S_mo_99012
 -- Problem: mo-99012 (existence of a Skolem sequence of quadruplets)
 -- An explicit sequence of order 25; each number k occupies positions p, p+k, p+2k, p+3k.
 
-/-- A Skolem sequence of quadruplets of order 25, found by exhaustive search:
+/-- A Skolem sequence of quadruplets of order 25, found by a computer search:
 entry `i` is the number at position `i` (positions `0, ..., 99`). -/
 def OMA.skolemSeq : List ℕ := [
   24, 25, 14, 10, 17, 22, 11, 12, 7, 1, 1, 1, 1, 10, 20, 7, 14, 11, 23, 12,
