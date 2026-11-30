@@ -26,4 +26,5 @@ keywords:
 abstract: >-
   Lean 4 proofs settling eight formal statements derived from MathOverflow questions and OEIS
   comments (Left to Solve problems mo-99012, oeis-a208296, oeis-a388269, mo-378051, mo-167669,
-  mo-375255, mo-163354, mo-314401). The proofs were written with Claude (Anthropic's Claude Code).
+  mo-375255, mo-163354, mo-314401). An AI project: the proofs were written almost entirely by an AI agent
+  (Claude, Anthropic's Claude Code); Arne Bewersdorff directed the agent at the problems.

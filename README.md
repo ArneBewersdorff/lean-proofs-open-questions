@@ -1,6 +1,6 @@
 # Lean 4 proofs for eight questions from MathOverflow and the OEIS
 
-Arne Bewersdorff, 2026
+An AI-agent project, directed by Arne Bewersdorff, 2026. See [Authorship](#authorship).
 
 Eight Lean 4 proofs, each settling a formal statement written for the
 [Left to Solve](https://lefttosolve.com) project from a MathOverflow question or an OEIS
@@ -117,10 +117,14 @@ pin the versions named above.
 
 ## Authorship
 
-Arne Bewersdorff, with Claude (Anthropic's Claude Code): the proofs were written by Claude,
-directed by Arne Bewersdorff. The formal statements and their header comments are by the authors named in the
-table. Correctness of the proofs does not depend on trusting any of us: they are checked by the
-Lean kernel.
+This is an AI project. The proofs, the supporting scripts and this README were written almost
+entirely by an AI agent (Claude, Anthropic's Claude Code). Arne Bewersdorff's part was to direct
+the agent at the problems; he did not write the proofs.
+
+The formal statements and their header comments are by the authors named in the table.
+Correctness of the proofs does not rest on trusting the agent or its director: each proof is
+checked by the Lean kernel. Whether a formal statement captures the original question is a
+judgement that no one has reviewed here.
 
 ## How to cite
 
