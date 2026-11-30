@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: If you use these proofs, please cite them as below.
-title: "Machine-checked answers to eight open questions (Lean 4 / Mathlib)"
+title: "Lean 4 proofs for eight questions from MathOverflow and the OEIS"
 type: software
 authors:
   - family-names: Bewersdorff

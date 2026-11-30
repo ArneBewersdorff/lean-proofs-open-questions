@@ -1,4 +1,4 @@
-# Machine-checked answers to eight open questions (Lean 4 / Mathlib)
+# Lean 4 proofs for eight questions from MathOverflow and the OEIS
 
 Arne Bewersdorff, 2026
 
@@ -108,6 +108,9 @@ theorem OMA.S_<id>.solution : OMA.S_<id>.Statement   -- or `.disproof : ¬ OMA.S
 lake exe cache get
 lake env lean Proofs/Mo99012.lean      # and likewise for the other files
 ```
+
+These commands were not tested from a fresh clone; the files were checked inside an existing
+Mathlib build of the pinned version.
 
 Each file prints the axioms its final theorem depends on. `lean-toolchain` and `lakefile.toml`
 pin the versions named above.
