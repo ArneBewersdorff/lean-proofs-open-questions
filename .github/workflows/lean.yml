@@ -1,0 +1,32 @@
+name: Lean check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        shell: bash
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the Mathlib build cache
+        shell: bash
+        run: lake exe cache get
+
+      - name: Compile every proof
+        shell: bash
+        run: lake build 2>&1 | tee build.log
+
+      - name: Check axioms and forbidden constructs
+        shell: bash
+        run: bash scripts/check_axioms.sh build.log

@@ -2,10 +2,13 @@
 
 An AI-agent project, directed by Arne Bewersdorff, 2026. See [Authorship](#authorship).
 
+[![Lean check](https://github.com/ArneBewersdorff/lean-proofs-open-questions/actions/workflows/lean.yml/badge.svg)](https://github.com/ArneBewersdorff/lean-proofs-open-questions/actions/workflows/lean.yml)
+
 Eight Lean 4 proofs, each settling a formal statement written for the
 [Left to Solve](https://lefttosolve.com) project from a MathOverflow question or an OEIS
 comment. Every file in [`Proofs/`](Proofs) is self-contained: it holds the formal statement and
-its proof, and imports only Mathlib.
+its proof, and imports only Mathlib. Five of the files go further than the formal statement
+asks; see [Beyond the statements](#beyond-the-statements).
 
 A ninth proof of the same kind, for problem `mo-284241` (compatible linear orders on the Laver
 tables), has its own repository:
@@ -13,17 +16,22 @@ tables), has its own repository:
 
 ## Status — please read
 
-* **Checked by Lean.** Each file was compiled on its own with Lean `v4.33.1` and Mathlib commit
-  `0df444a360eaa60ab8c11dca51a86af692955474`. Every final theorem depends only on the standard
-  axioms `propext`, `Classical.choice` and `Quot.sound` (each file ends with `#print axioms`).
-  No file uses `sorry` or `native_decide`.
-* **The statements are other people's formalizations and were not yet reviewed.** They are
-  copied from the statement pull requests listed below, as they stood on 2026-11-30, when all
-  eight were still open. A proof here shows that the *formal statement* holds (or, for
-  `mo-163354`, fails). Whether that statement is a faithful reading of the original question is
-  a separate matter; known reservations are noted per problem.
-* **Not yet part of Left to Solve.** These proofs have not been accepted there; two of them are
-  open pull requests (#125846, #125853).
+* **Checked by Lean.** Each file compiles with Lean `v4.33.1` and Mathlib commit
+  `0df444a360eaa60ab8c11dca51a86af692955474`. Every theorem reported with `#print axioms`
+  depends only on the standard axioms `propext`, `Classical.choice` and `Quot.sound`. No file
+  uses `sorry` or `native_decide`. A GitHub Actions workflow repeats this check on a fresh clone
+  at every push (the badge above).
+* **The statements are other people's formalizations.** They are copied from the statement pull
+  requests listed below, as they stood on 2026-11-30. By the evening of that day (UTC) the
+  statements of `mo-99012`, `oeis-a388269` and `mo-314401` had been reviewed and merged into
+  Left to Solve, unchanged from the copies here; the other five were still in review. A proof
+  here shows that the *formal statement* holds (or, for `mo-163354`, fails). Whether that
+  statement is a faithful reading of the original question is a separate matter; known
+  reservations are noted per problem.
+* **Not yet part of Left to Solve.** None of these proofs has been accepted there. On 2026-11-30
+  three were open pull requests (#125846 for `mo-99012`, #125853 for `oeis-a208296`, #159326 for
+  `mo-314401`). For `oeis-a388269` other contributors' proofs were already waiting, so the one
+  here was not submitted.
 * **Novelty is not claimed.** Several of these facts are easy or probably known to
   specialists; the contribution is the machine-checked proof. The literature was not searched
   systematically.
@@ -44,6 +52,22 @@ tables), has its own repository:
 Pull request numbers refer to
 [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents).
 
+## Beyond the statements
+
+The formal statements are fixed by their authors, and Left to Solve accepts only a proof of the
+exact statement. Where the proof gave more than the statement asks, the file states and proves
+the stronger fact after the solution. These additions are not part of any submission.
+
+| File | Additional theorems | What they add |
+|---|---|---|
+| [`OeisA388269.lean`](Proofs/OeisA388269.lean) | `harmonic_num_dvd_card_divisors`, `harmonic_card_divisors_ge`, `multiperfect_card_divisors_ge` | The parity hypothesis is dropped: the inequality holds for *all* harmonic and multiply-perfect numbers (6, 28, 120, …), and for harmonic numbers the numerator of σ(k)/k even divides τ(k) |
+| [`OeisA208296.lean`](Proofs/OeisA208296.lean) | `cyclic_of_prime`, `equiv_units` | Modd(3p) is cyclic for *every* prime p, including p = 2; for p ≠ 2, 3 it is isomorphic to the group of units modulo p, hence cyclic of order p − 1 |
+| [`Mo167669.lean`](Proofs/Mo167669.lean) | `unbounded_diameter` | Examples with arbitrarily large diameter as well as arbitrarily many vertices |
+| [`Mo163354.lean`](Proofs/Mo163354.lean) | `no_solution_displayed`, `infinite_solutions_standard` | For every n ≥ 2 separately: the relation as displayed has no solution, and the standard skein relation has infinitely many |
+| [`Mo375255.lean`](Proofs/Mo375255.lean) | `discontinuities_A_plane`, `discontinuities_B_plane` | The sets of discontinuity of both functions on the whole plane, not only within the closed unit square |
+
+Each of these theorems is listed with `#print axioms` at the end of its file.
+
 ## Notes on each proof
 
 **`mo-99012` — Skolem sequences of quadruplets.** The statement asks for some n ≥ 2 and a
@@ -56,12 +80,15 @@ obtained from a known Langford sequence of quadruplets of order 24.
 comment on the entry. For p ≠ 3, a homomorphism from the units mod 6p to the units mod p,
 twisted by the sign character mod 3, has kernel {±1}, so the quotient embeds in a cyclic group;
 p = 3 is checked directly. The statement header cites earlier work on the same circle of
-questions (Beyne and Brändli, arXiv:1504.02757).
+questions (Beyne and Brändli, arXiv:1504.02757). The file also treats p = 2 and shows that for
+p ≠ 2, 3 the embedding is an isomorphism.
 
 **`oeis-a388269`.** Proves the comment in the entry that all odd terms of A001599 (harmonic
 numbers) and of A007691 (multiply-perfect numbers) belong to the sequence. Both cases reduce to
 a bound on the numerator of a fraction s/k by s/gcd(s, k). It is conjectured that 1 is the only
-odd term of either sequence, in which case the statement has little content.
+odd term of either sequence, in which case the statement has little content. The proof does not
+use that k is odd, so the file also proves the same inequality for all harmonic and all
+multiply-perfect numbers, which does have content.
 
 **`mo-378051` — matchings in the middle levels.** The statement fixes a recursive enumeration
 (`middleAssignments`) and asserts that it counts the perfect matchings for every k, together
@@ -71,18 +98,24 @@ enumerated assignments and evaluates the three counts with `decide +kernel`.
 **`mo-167669` — regular graphs with unimodal subdegrees.** The examples are the complements of
 cycles on N + 7 vertices. *Reservation:* these graphs have diameter 2, so the unimodality
 condition is satisfied in a rather trivial way; the formal statement is a weak reading of the
-question, which is presumably after more interesting families.
+question, which is presumably after more interesting families. The additional theorem
+`unbounded_diameter` removes the restriction to diameter 2: in a cycle of odd length 2m + 1,
+replace every vertex by a pair of adjacent twins. The result is connected, regular of degree 5,
+has subdegrees 1, 5, 4, …, 4 at every vertex, has diameter at least m and is not
+distance-regular. These graphs are still a simple family, and their subdegrees peak at distance 1.
 
 **`mo-375255` — discontinuities of Thomae-type functions.** For the function of part A the
 set of discontinuities in the closed unit square is exactly the set of points with rational
 second coordinate; for part B it is the set of points with at least one coordinate rational and
-strictly between 0 and 1. Continuity is that of the restriction to the closed square.
+strictly between 0 and 1. Continuity is that of the restriction to the closed square; the file
+also determines the sets of discontinuity on the whole plane.
 
 **`mo-163354` — a skein relation on braid groups.** The formal statement says that for some
 n ≥ 2 exactly one map B_n → ℝ[z] with value 1 at the identity satisfies the relation displayed
 in the post, or exactly one satisfies the standard Conway skein relation. The proof *refutes*
 this for every n ≥ 2: the displayed relation has no solution, and the standard relation has
-more than one (constructed from a 2 × 2 matrix representation). *Reservation:* as in the post,
+more than one, in fact infinitely many (constructed from a 2 × 2 matrix representation).
+*Reservation:* as in the post,
 no invariance under conjugation or Markov moves is imposed; with such conditions the answer may
 differ.
 
@@ -102,18 +135,22 @@ follows and ends in
 theorem OMA.S_<id>.solution : OMA.S_<id>.Statement   -- or `.disproof : ¬ OMA.S_<id>.Statement`
 ```
 
+In five files a section headed "Beyond the statement" follows, with the additional theorems
+listed above.
+
 ## Checking
 
 ```
 lake exe cache get
-lake env lean Proofs/Mo99012.lean      # and likewise for the other files
+lake build
 ```
 
-These commands were not tested from a fresh clone; the files were checked inside an existing
-Mathlib build of the pinned version.
-
-Each file prints the axioms its final theorem depends on. `lean-toolchain` and `lakefile.toml`
-pin the versions named above.
+`lake build` compiles every file in `Proofs/` and prints the axioms each reported theorem
+depends on. `lean-toolchain`, `lakefile.toml` and `lake-manifest.json` pin the versions named
+above. The workflow in [`.github/workflows/lean.yml`](.github/workflows/lean.yml) runs these two
+commands on a fresh clone at every push and then
+[`scripts/check_axioms.sh`](scripts/check_axioms.sh), which fails unless every axiom report
+names only the three standard axioms and no file contains `sorry` or `native_decide`.
 
 ## Authorship
 
