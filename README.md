@@ -7,7 +7,7 @@ An AI-agent project, directed by Arne Bewersdorff, 2026. See [Authorship](#autho
 Eight Lean 4 proofs, each settling a formal statement written for the
 [Left to Solve](https://lefttosolve.com) project from a MathOverflow question or an OEIS
 comment. Every file in [`Proofs/`](Proofs) is self-contained: it holds the formal statement and
-its proof, and imports only Mathlib. Five of the files go further than the formal statement
+its proof, and imports only Mathlib. Six of the files go further than the formal statement
 asks; see [Beyond the statements](#beyond-the-statements).
 
 A ninth proof of the same kind, for problem `mo-284241` (compatible linear orders on the Laver
@@ -22,16 +22,16 @@ tables), has its own repository:
   uses `sorry` or `native_decide`. A GitHub Actions workflow repeats this check on a fresh clone
   at every push (the badge above).
 * **The statements are other people's formalizations.** They are copied from the statement pull
-  requests listed below, as they stood on 2026-11-30. By the evening of that day (UTC) the
-  statements of `mo-99012`, `oeis-a388269` and `mo-314401` had been reviewed and merged into
-  Left to Solve, unchanged from the copies here; the other five were still in review. A proof
-  here shows that the *formal statement* holds (or, for `mo-163354`, fails). Whether that
-  statement is a faithful reading of the original question is a separate matter; known
-  reservations are noted per problem.
-* **Not yet part of Left to Solve.** None of these proofs has been accepted there. On 2026-11-30
-  three were open pull requests (#125846 for `mo-99012`, #125853 for `oeis-a208296`, #159326 for
-  `mo-314401`). For `oeis-a388269` other contributors' proofs were already waiting, so the one
-  here was not submitted.
+  requests listed below, as they stood on 2026-11-30. Seven of them have since been reviewed and
+  merged into Left to Solve; the three that were compared after merging (`mo-99012`,
+  `oeis-a388269`, `mo-314401`) were unchanged from the copies here, and `oeis-a208296` was still
+  in review on 2026-12-07. A proof here shows that the *formal statement* holds (or, for
+  `mo-163354`, fails). Whether that statement is a faithful reading of the original question is
+  a separate matter; known reservations are noted per problem.
+* **Standing at Left to Solve (2026-12-07).** The proof of `mo-99012` from this repository was
+  accepted there (pull request #125846, merged 2026-12-02). For `oeis-a388269`, `mo-378051`,
+  `mo-167669`, `mo-375255`, `mo-163354` and `mo-314401`, proofs by other contributors were
+  merged first; the proofs here are independent of those. `oeis-a208296` was not yet decided.
 * **Novelty is not claimed.** Several of these facts are easy or probably known to
   specialists; the contribution is the machine-checked proof. The literature was not searched
   systematically.
@@ -65,6 +65,7 @@ the stronger fact after the solution. These additions are not part of any submis
 | [`Mo167669.lean`](Proofs/Mo167669.lean) | `unbounded_diameter` | Examples with arbitrarily large diameter as well as arbitrarily many vertices |
 | [`Mo163354.lean`](Proofs/Mo163354.lean) | `no_solution_displayed`, `infinite_solutions_standard` | For every n ≥ 2 separately: the relation as displayed has no solution, and the standard skein relation has infinitely many |
 | [`Mo375255.lean`](Proofs/Mo375255.lean) | `discontinuities_A_plane`, `discontinuities_B_plane` | The sets of discontinuity of both functions on the whole plane, not only within the closed unit square |
+| [`Mo99012.lean`](Proofs/Mo99012.lean) | `order_mod_eight`, `exists_order_24`, `order_small_cases` | Every order n satisfies n ≡ 0 or 1 (mod 8); a sequence of order 24 exists; so an order n ≥ 2 is 8, 9, 16, 17 or at least 24 |
 
 Each of these theorems is listed with `#print axioms` at the end of its file.
 
@@ -75,6 +76,17 @@ sequence of length 4n over {1, …, n} in which every k occurs exactly four time
 p, p+k, p+2k, p+3k. The proof gives an explicit sequence of order 25 (length 100) and lets Lean
 check it by `decide`. As the statement's own header explains, such a sequence can also be
 obtained from a known Langford sequence of quadruplets of order 24.
+
+Order 25 is not the smallest. The file also proves that every order satisfies n ≡ 0 or 1
+(mod 8), by counting the positions with two choices of signs, and that a sequence of order 24
+exists (an explicit sequence found by computer search, checked by `decide`). That leaves the
+orders 8, 9, 16 and 17 below 24. **Lean proves the congruence and the order-24 sequence; a
+computer search excludes 8, 9, 16 and 17.** The search is in [`search/`](search) with its
+results in [`search/RESULTS.md`](search/RESULTS.md): three independent programs find no
+sequence of these orders. It is not formalized, so that 24 is the smallest order is not a Lean
+theorem. The MathOverflow question had no answer and no comment on 2026-12-07; the analogous
+congruence for Langford sequences of quadruplets is in the literature, and novelty is not
+claimed for any of this.
 
 **`oeis-a208296` — cyclicity of Modd(3p).** Answers the question in Wolfdieter Lang's 2012
 comment on the entry. For p ≠ 3, a homomorphism from the units mod 6p to the units mod p,
@@ -135,7 +147,7 @@ follows and ends in
 theorem OMA.S_<id>.solution : OMA.S_<id>.Statement   -- or `.disproof : ¬ OMA.S_<id>.Statement`
 ```
 
-In five files a section headed "Beyond the statement" follows, with the additional theorems
+In six files a section headed "Beyond the statement" follows, with the additional theorems
 listed above.
 
 ## Checking
@@ -151,6 +163,9 @@ above. The workflow in [`.github/workflows/lean.yml`](.github/workflows/lean.yml
 commands on a fresh clone at every push and then
 [`scripts/check_axioms.sh`](scripts/check_axioms.sh), which fails unless every axiom report
 names only the three standard axioms and no file contains `sorry` or `native_decide`.
+
+The programs in [`search/`](search) (C and Python) are not part of this build and are not
+checked by Lean; `search/RESULTS.md` says how to run them.
 
 ## Authorship
 
