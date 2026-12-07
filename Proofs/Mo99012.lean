@@ -80,9 +80,11 @@ Together they leave only the orders `8`, `9`, `16` and `17` below `24` (`order_s
 exhaustive computer search finds no sequence of these four orders (see `search/RESULTS.md`); that
 search is not formalized, so Lean does not prove that `24` is the smallest order.
 
-These additions are not part of any Left to Solve submission. The analogous congruence for
-Langford sequences of quadruplets (`n ≡ -1` or `0 (mod 8)`) is in the literature; novelty is not
-claimed here.
+These additions are not part of any Left to Solve submission, and they are not new mathematics.
+The numbers of such sequences are OEIS A284757 (F. A. C. Cariboni, 2017): none for `2 ≤ n ≤ 23`,
+`10` for `n = 24` and `55` for `n = 25`, up to reversal, found by computer. The same entry records
+the congruence (M. Alekseyev, 2023). What is added here is the Lean proof of the congruence and
+the kernel check of one sequence of order `24`.
 -/
 
 /-! ## The necessary condition
@@ -239,8 +241,9 @@ theorem order_mod_eight (n : ℕ) (s : Fin (4 * n) → ℕ) (h : IsSkolemQuadrup
 /-! ## A sequence of order 24
 
 The order `25` of the solution above is not the smallest one. The sequence below has order `24`.
-It was found by a computer search (exact cover, dancing links). Its four `1`s are in the middle of
-the sequence, so it is not obtained from a Langford sequence of quadruplets by shifting. -/
+It was found by a computer search (exact cover, dancing links) and turned out to be the reversal of
+the first of the ten sequences listed in OEIS A284757. Its four `1`s are in the middle of the
+sequence, so it is not obtained from a Langford sequence of quadruplets by shifting. -/
 
 /-- A Skolem sequence of quadruplets of order 24: entry `i` is the number at position `i`
 (positions `0, ..., 95`). -/
@@ -267,8 +270,9 @@ theorem exists_order_24 : ∃ s : Fin (4 * 24) → ℕ, IsSkolemQuadruplet 24 s 
     · interval_cases k <;> decide
 
 /-- What Lean proves about the smallest order: a nontrivial Skolem sequence of quadruplets has
-order `8`, `9`, `16`, `17`, or at least `24`. The four small orders are ruled out by an exhaustive
-computer search that is not formalized here; with that search, `24` is the smallest order. -/
+order `8`, `9`, `16`, `17`, or at least `24`. The four small orders are ruled out by exhaustive
+computer search (OEIS A284757, and again in `search/`), which is not formalized here; with that
+search, `24` is the smallest order. -/
 theorem order_small_cases (n : ℕ) (hn : 2 ≤ n) (s : Fin (4 * n) → ℕ)
     (h : IsSkolemQuadruplet n s) : n = 8 ∨ n = 9 ∨ n = 16 ∨ n = 17 ∨ 24 ≤ n := by
   have := order_mod_eight n s h

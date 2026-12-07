@@ -77,16 +77,22 @@ p, p+k, p+2k, p+3k. The proof gives an explicit sequence of order 25 (length 100
 check it by `decide`. As the statement's own header explains, such a sequence can also be
 obtained from a known Langford sequence of quadruplets of order 24.
 
-Order 25 is not the smallest. The file also proves that every order satisfies n ≡ 0 or 1
-(mod 8), by counting the positions with two choices of signs, and that a sequence of order 24
-exists (an explicit sequence found by computer search, checked by `decide`). That leaves the
-orders 8, 9, 16 and 17 below 24. **Lean proves the congruence and the order-24 sequence; a
-computer search excludes 8, 9, 16 and 17.** The search is in [`search/`](search) with its
-results in [`search/RESULTS.md`](search/RESULTS.md): three independent programs find no
-sequence of these orders. It is not formalized, so that 24 is the smallest order is not a Lean
-theorem. The MathOverflow question had no answer and no comment on 2026-12-07; the analogous
-congruence for Langford sequences of quadruplets is in the literature, and novelty is not
-claimed for any of this.
+Order 25 is not the smallest, and the facts are known: OEIS
+[A284757](https://oeis.org/A284757) (F. A. C. Cariboni, 2017) gives the number of such
+sequences up to reversal as 0 for 2 ≤ n ≤ 23, 10 for n = 24 and 55 for n = 25, by computer
+search, and records that n ≡ 0 or 1 (mod 8) is necessary (M. Alekseyev, 2023). The MathOverflow
+question, from 2012, had no answer and no comment on 2026-12-07.
+
+What this file adds is the machine-checked part. It proves the congruence n ≡ 0 or 1 (mod 8), by
+counting the positions with two choices of signs, and it proves that a sequence of order 24
+exists, with an explicit sequence checked by `decide`. That leaves the orders 8, 9, 16 and 17
+below 24. **Lean proves the congruence and the order-24 sequence; a computer search excludes 8,
+9, 16 and 17.** The search programs in [`search/`](search) (results in
+[`search/RESULTS.md`](search/RESULTS.md)) find no sequence of these orders, in agreement with
+the OEIS entry. The search is not formalized, so that 24 is the smallest order is not a Lean
+theorem. The order-24 sequence in the file is the reversal of the first sequence listed in the
+OEIS entry, and the order-25 sequence of the solution is the 53rd listed there; both were found
+here independently, before the entry was known to us.
 
 **`oeis-a208296` — cyclicity of Modd(3p).** Answers the question in Wolfdieter Lang's 2012
 comment on the entry. For p ≠ 3, a homomorphism from the units mod 6p to the units mod p,

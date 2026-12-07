@@ -8,6 +8,16 @@ agent; the programs are not checked by Lean.
 A Skolem sequence of quadruplets of order `n` is a sequence of length `4n` in which every
 `k` in `1..n` occurs four times, at positions `p, p+k, p+2k, p+3k`.
 
+**Prior work (found after the searches below were run).** These results are known. OEIS
+[A284757](https://oeis.org/A284757), "Number of solutions to Nickerson variant of quadruples
+version of Langford (or Langford-Skolem) problem" (F. A. C. Cariboni, 2017), gives, up to
+reversal, 0 sequences for 2 ≤ n ≤ 23, 10 for n = 24, 55 for n = 25 and 0 for 26 ≤ n ≤ 31, with
+all 65 sequences listed, and the formula "a(n) = 0 if (n mod 8) not in {0, 1}" (M. Alekseyev,
+2023). The searches below agree with that entry. The order-24 sequence below is the reversal of
+the first sequence listed there; the order-25 sequence in `Proofs/Mo99012.lean` is the 53rd.
+All 65 listed sequences were checked here with a short script and are valid and distinct up to
+reversal. The entry has no term for n = 32 or 33, the next orders the congruence allows.
+
 ## Summary
 
 | Claim | How it is supported |
@@ -15,7 +25,7 @@ A Skolem sequence of quadruplets of order `n` is a sequence of length `4n` in wh
 | An order `n` is possible only if `n ≡ 0` or `1 (mod 8)` | Lean theorem `order_mod_eight` |
 | A sequence of order 24 exists | Lean theorem `exists_order_24` (explicit sequence, checked by `decide`) |
 | No sequence of order 8, 9, 16 or 17 exists | Exhaustive computer search, three independent programs, not checked by Lean |
-| So the smallest order above 1 seems to be 24 (not 25) | The three lines above together |
+| So the smallest order above 1 is 24 (not 25) | The three lines above together; the same follows from OEIS A284757 |
 
 The Lean theorem `order_small_cases` states exactly what is left to the search: an order
 `n ≥ 2` is 8, 9, 16, 17, or at least 24.
@@ -101,12 +111,12 @@ gcc -O2 -o second_check second_check.c
   14,000 nodes); n = 16 and 17 need millions of nodes, so this route was not pursued. A
   linear-programming certificate does not exist either (the fractional relaxation is
   feasible for 8, 9, 16 and 17).
-* Literature. The congruence for Langford sequences of quadruplets (`n ≡ -1` or
-  `0 (mod 8)`) is stated in Zan Pan, "Conjectures on the number of Langford sequences"
-  (2021), and on J. E. Miller's page "Langford's Problem", where it is attributed to
-  Levine. The same sources give L(4,24) = 3 (Richard Noble, 2004) as the only known
-  Langford quadruplet count. Neither source lists values for the Skolem variant with
-  quadruplets. The search for prior work was short, so the order-24 sequence might be
-  known elsewhere. The MathOverflow question had no answer and no comment on 2026-12-07.
-* Orders above 24 that satisfy the congruence (32, 33, ...) were not searched, apart from
-  the known order 25.
+* Literature. See "Prior work" at the top: the counts and the congruence for this variant are
+  in OEIS A284757. For Langford sequences of quadruplets, J. E. Miller's page "Langford's
+  Problem" gives the congruence `n ≡ -1` or `0 (mod 8)` (attributed there to Levine, with a
+  remark that the attribution is uncertain) and L(4,24) = 3; his table of solutions has no
+  column for the variant treated here. The MathOverflow question had no answer and no comment
+  on 2026-12-07.
+* Orders above 25 that satisfy the congruence (32, 33, ...) were not searched here, apart from
+  two short runs for 32 and 33 that found nothing and did not finish. The number of sequences
+  of order 24 was not determined here; the OEIS entry gives 10.
