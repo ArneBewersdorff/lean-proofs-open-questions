@@ -76,15 +76,17 @@ section adds two facts:
 * `order_mod_eight`: every order `n` of such a sequence satisfies `n ≡ 0` or `1 (mod 8)`;
 * `exists_order_24`: a sequence of order `24` exists.
 
-Together they leave only the orders `8`, `9`, `16` and `17` below `24` (`order_small_cases`). An
-exhaustive computer search finds no sequence of these four orders (see `search/RESULTS.md`); that
-search is not formalized, so Lean does not prove that `24` is the smallest order.
+Together they leave only the orders `8`, `9`, `16` and `17` below `24` (`order_small_cases`).
+These four orders are excluded in `Proofs/Mo99012Smallest.lean`, from search certificates that
+the Lean kernel checks (`Proofs/Mo99012Checker.lean`, `Proofs/Mo99012Certificates.lean`). So `24`
+is the smallest order; this is the theorem `smallest_order` there.
 
 These additions are not part of any Left to Solve submission, and they are not new mathematics.
 The numbers of such sequences are OEIS A284757 (F. A. C. Cariboni, 2017): none for `2 ≤ n ≤ 23`,
 `10` for `n = 24` and `55` for `n = 25`, up to reversal, found by computer. The same entry records
-the congruence (M. Alekseyev, 2023). What is added here is the Lean proof of the congruence and
-the kernel check of one sequence of order `24`.
+the congruence (M. Alekseyev, 2023). What is added here is the Lean proof of the congruence, the
+kernel check of one sequence of order `24` and, in the three files named above, a search for the
+orders `8`, `9`, `16` and `17` that the kernel checks.
 -/
 
 /-! ## The necessary condition
@@ -269,10 +271,9 @@ theorem exists_order_24 : ∃ s : Fin (4 * 24) → ℕ, IsSkolemQuadruplet 24 s 
     · interval_cases k <;> decide
     · interval_cases k <;> decide
 
-/-- What Lean proves about the smallest order: a nontrivial Skolem sequence of quadruplets has
-order `8`, `9`, `16`, `17`, or at least `24`. The four small orders are ruled out by exhaustive
-computer search (OEIS A284757, and again in `search/`), which is not formalized here; with that
-search, `24` is the smallest order. -/
+/-- What the congruence gives about the smallest order: a nontrivial Skolem sequence of
+quadruplets has order `8`, `9`, `16`, `17`, or at least `24`. The four small orders are ruled out
+in `Proofs/Mo99012Smallest.lean` (`order_ge_24`), which uses this theorem. -/
 theorem order_small_cases (n : ℕ) (hn : 2 ≤ n) (s : Fin (4 * n) → ℕ)
     (h : IsSkolemQuadruplet n s) : n = 8 ∨ n = 9 ∨ n = 16 ∨ n = 17 ∨ 24 ≤ n := by
   have := order_mod_eight n s h

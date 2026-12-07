@@ -6,9 +6,10 @@ An AI-agent project, directed by Arne Bewersdorff, 2026. See [Authorship](#autho
 
 Eight Lean 4 proofs, each settling a formal statement written for the
 [Left to Solve](https://lefttosolve.com) project from a MathOverflow question or an OEIS
-comment. Every file in [`Proofs/`](Proofs) is self-contained: it holds the formal statement and
-its proof, and imports only Mathlib. Six of the files go further than the formal statement
-asks; see [Beyond the statements](#beyond-the-statements).
+comment. Each of the eight files in the table below is self-contained: it holds the formal
+statement and its proof, and imports only Mathlib. Six of the files go further than the formal
+statement asks; see [Beyond the statements](#beyond-the-statements). Three more files continue
+`Mo99012.lean` and import it.
 
 A ninth proof of the same kind, for problem `mo-284241` (compatible linear orders on the Laver
 tables), has its own repository:
@@ -66,8 +67,10 @@ the stronger fact after the solution. These additions are not part of any submis
 | [`Mo163354.lean`](Proofs/Mo163354.lean) | `no_solution_displayed`, `infinite_solutions_standard` | For every n ≥ 2 separately: the relation as displayed has no solution, and the standard skein relation has infinitely many |
 | [`Mo375255.lean`](Proofs/Mo375255.lean) | `discontinuities_A_plane`, `discontinuities_B_plane` | The sets of discontinuity of both functions on the whole plane, not only within the closed unit square |
 | [`Mo99012.lean`](Proofs/Mo99012.lean) | `order_mod_eight`, `exists_order_24`, `order_small_cases` | Every order n satisfies n ≡ 0 or 1 (mod 8); a sequence of order 24 exists; so an order n ≥ 2 is 8, 9, 16, 17 or at least 24 |
+| [`Mo99012Smallest.lean`](Proofs/Mo99012Smallest.lean), with [`Mo99012Checker.lean`](Proofs/Mo99012Checker.lean) and [`Mo99012Certificates.lean`](Proofs/Mo99012Certificates.lean) | `no_order_8`, `no_order_9`, `no_order_16`, `no_order_17`, `order_ge_24`, `smallest_order` | No sequence of order 8, 9, 16 or 17 exists; so 24 is the smallest order n ≥ 2 |
 
-Each of these theorems is listed with `#print axioms` at the end of its file.
+Each of these theorems is listed with `#print axioms` at the end of its file, and so are
+`sk_no_order` (the soundness of the certificate checker) and the four certificate checks.
 
 ## Notes on each proof
 
@@ -83,16 +86,30 @@ sequences up to reversal as 0 for 2 ≤ n ≤ 23, 10 for n = 24 and 55 for n = 2
 search, and records that n ≡ 0 or 1 (mod 8) is necessary (M. Alekseyev, 2023). The MathOverflow
 question, from 2012, had no answer and no comment on 2026-12-07.
 
-What this file adds is the machine-checked part. It proves the congruence n ≡ 0 or 1 (mod 8), by
-counting the positions with two choices of signs, and it proves that a sequence of order 24
-exists, with an explicit sequence checked by `decide`. That leaves the orders 8, 9, 16 and 17
-below 24. **Lean proves the congruence and the order-24 sequence; a computer search excludes 8,
-9, 16 and 17.** The search programs in [`search/`](search) (results in
-[`search/RESULTS.md`](search/RESULTS.md)) find no sequence of these orders, in agreement with
-the OEIS entry. The search is not formalized, so that 24 is the smallest order is not a Lean
-theorem. The order-24 sequence in the file is the reversal of the first sequence listed in the
-OEIS entry, and the order-25 sequence of the solution is the 53rd listed there; both were found
-here independently, before the entry was known to us.
+What this repository adds is the machine-checked part. `Mo99012.lean` proves the congruence
+n ≡ 0 or 1 (mod 8), by counting the positions with two choices of signs, and it proves that a
+sequence of order 24 exists, with an explicit sequence checked by `decide`. That leaves the
+orders 8, 9, 16 and 17 below 24, and three further files exclude them: **Lean proves the
+congruence, the order-24 sequence, and that no sequence of order 8, 9, 16 or 17 exists. So that
+24 is the smallest order n ≥ 2 is a Lean theorem** (`smallest_order` in
+[`Mo99012Smallest.lean`](Proofs/Mo99012Smallest.lean)).
+
+The four small orders need an exhaustive search (about 143,000 search nodes for order 16 and
+505,000 for order 17). Lean does not run that search with compiled code, which would add an
+axiom. Instead [`Mo99012Checker.lean`](Proofs/Mo99012Checker.lean) defines a checker for search
+certificates and proves, for every order and every certificate, that an accepted certificate
+means there is no sequence. [`Mo99012Certificates.lean`](Proofs/Mo99012Certificates.lean) holds
+the four certificates (1.3 MB of data) and lets the Lean kernel run the checker on them. The
+certificates come from the program [`search/certificate_gen.c`](search/certificate_gen.c); it
+does not have to be trusted, because the checker tries every option itself and uses the
+certificate only to choose the order of branching.
+
+The search programs in [`search/`](search) (results in
+[`search/RESULTS.md`](search/RESULTS.md)) also find no sequence of these orders, and they count
+10 sequences of order 24, both in agreement with the OEIS entry. The order-24 sequence in the
+file is the reversal of the first sequence listed in the OEIS entry, and the order-25 sequence
+of the solution is the 53rd listed there; both were found here independently, before the entry
+was known to us.
 
 **`oeis-a208296` — cyclicity of Modd(3p).** Answers the question in Wolfdieter Lang's 2012
 comment on the entry. For p ≠ 3, a homomorphism from the units mod 6p to the units mod p,
@@ -156,6 +173,10 @@ theorem OMA.S_<id>.solution : OMA.S_<id>.Statement   -- or `.disproof : ¬ OMA.S
 In six files a section headed "Beyond the statement" follows, with the additional theorems
 listed above.
 
+The files `Mo99012Checker.lean`, `Mo99012Certificates.lean` and `Mo99012Smallest.lean` are
+different: they contain no Left to Solve statement and build on `Mo99012.lean`, each importing
+the one before. The second is data and is not meant to be read.
+
 ## Checking
 
 ```
@@ -169,6 +190,9 @@ above. The workflow in [`.github/workflows/lean.yml`](.github/workflows/lean.yml
 commands on a fresh clone at every push and then
 [`scripts/check_axioms.sh`](scripts/check_axioms.sh), which fails unless every axiom report
 names only the three standard axioms and no file contains `sorry` or `native_decide`.
+
+`Mo99012Certificates.lean` is the slow part of the build: it took about 8 minutes and 4 GB of
+memory on the PC where it was written.
 
 The programs in [`search/`](search) (C and Python) are not part of this build and are not
 checked by Lean; `search/RESULTS.md` says how to run them.
